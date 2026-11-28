@@ -3,7 +3,7 @@ import { lessonEmailConfig, escapeEmailHtml } from '@/lib/lessonEmails';
 import { EMAIL_LOGO_V1 } from '@/lib/emailLogoV1';
 
 export const TRIAL_UPGRADE_WHATSAPP = '213551242082';
-export const TRIAL_UPGRADE_MESSAGE = 'I want to upgrade my experience on the Djawed Logic platform.';
+export const TRIAL_UPGRADE_MESSAGE = 'السلام عليكم، حاب نرقّي حسابي في منصة Djawed Logic إلى الوصول الكامل.';
 type ReminderPayload = {version:number;from:string;url:string;whatsapp:string;expires_at:string};
 
 export function trialReminderMessage(payload:ReminderPayload) {

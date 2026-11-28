@@ -5,7 +5,7 @@ hours. An independent Supabase cron checks every ten minutes, so the first
 attempt is normally 23h50m–24h before expiry. Upgraded, expired and admin accounts
 are excluded. Reminders contain the precise expiry in Algeria time, the existing
 inline logo, a blue WhatsApp upgrade button for +213551242082 and a prefilled
-English message. They do not change access or deletion behavior.
+Arabic message. They do not change access or deletion behavior.
 
 `trial_reminder_jobs` and its claim RPC are service-only. Unique trial-expiry
 keys, five-minute leases, immutable payloads and Resend idempotency keys protect
