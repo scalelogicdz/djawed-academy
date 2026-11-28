@@ -17,7 +17,9 @@ Deployment: apply `trial-reminders.sql`, set production
 `trial_reminder_worker_token`, deploy the worker endpoint, then apply
 `trial-reminder-scheduler.sql`. Secrets belong in provider settings, never Git.
 The scheduler calls only the fixed HTTPS academy worker URL. It does no HTTP
-work when no eligible reminders need processing. Check cron history and
+work when no eligible reminders need processing. The pg_net request queue and
+response log are private to database operators; students cannot read the
+worker's Authorization header. Check cron history and
 `net._http_response` for scheduler failures; check queue statuses for delivery.
 
 Automatic emails use the existing Resend sender, API key and platform URL.
