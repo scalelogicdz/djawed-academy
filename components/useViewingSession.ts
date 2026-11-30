@@ -26,18 +26,13 @@ export default function useViewingSession(lessonId:string){
       }
       if(!r.ok)throw new Error(data.error||'تعذّر بدء المشاهدة');
       if(run!==generation.current){if(data.leaseId)release(data.leaseId);return;}
-      if(document.visibilityState==='hidden'){
-        release(data.leaseId);
-        setError('توقفت المشاهدة أثناء وجود الصفحة في الخلفية. اضغط للمتابعة.');
-        return;
-      }
       lease.current=data.leaseId;setUrl(data.url);
     }catch(e){if(run===generation.current)setError(e instanceof Error&&e.name!=='TimeoutError'?e.message:'تعذّر الاتصال. حاول مجددًا.');}
     finally{startingRef.current=false;setStarting(false);}
   },[lessonId]);
   useEffect(()=>{
     if(!url||!lease.current)return;
-    const id=lease.current;let cancelled=false,pending=false,lastCheck=Date.now();
+    const id=lease.current;let cancelled=false,pending=false;
     async function heartbeat(){
       if(cancelled||pending)return;pending=true;
       try{
@@ -45,16 +40,16 @@ export default function useViewingSession(lessonId:string){
         const data=await r.json();
         if(cancelled||lease.current!==id)return;
         if(!r.ok){stop(data.error||'توقفت جلسة المشاهدة.');return;}
-        lastCheck=Date.now();
       }catch{if(!cancelled&&lease.current===id)stop('توقفت المشاهدة لتعذّر التحقق من الاتصال. أعد المحاولة.');}
       finally{pending=false;}
     }
-    function visibility(){if(document.visibilityState==='hidden')stop('توقفت المشاهدة أثناء وجود الصفحة في الخلفية. اضغط للمتابعة.');else void heartbeat();}
+    function visibility(){
+      if(document.visibilityState==='visible')void heartbeat();
+    }
     const timer=window.setInterval(heartbeat,5000);
-    const watchdog=window.setInterval(()=>{if(Date.now()-lastCheck>15000)stop('انقطع التحقق من الجلسة. اضغط للمتابعة.');},1000);
     function leave(){stop();}
     document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',leave);
-    return()=>{cancelled=true;window.clearInterval(timer);window.clearInterval(watchdog);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',leave);};
+    return()=>{cancelled=true;window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',leave);};
   },[url,lessonId,stop]);
   useEffect(()=>()=>{generation.current++;const id=lease.current;lease.current=null;if(id)release(id);},[lessonId]);
   return {url,error,starting,start};

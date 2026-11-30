@@ -4,13 +4,13 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { hiddenModuleIds } from '@/lib/moduleVisibility';
 import { buildStudentProgress } from '@/lib/studentProgress';
-import type { ProgressModule, ProgressLesson, ProgressCompletion, ProgressEnrollment, ProgressCourse, StudentProgressSummary } from '@/lib/studentProgress';
+import type { ProgressStudent, ProgressModule, ProgressLesson, ProgressCompletion, ProgressEnrollment, ProgressCourse, StudentProgressSummary } from '@/lib/studentProgress';
 import StudentsManager from '@/components/StudentsManager';
 import AdminBackButton from '@/components/AdminBackButton';
 
 export const dynamic = 'force-dynamic';
 
-type StudentRow = { id: string; full_name: string; display_name: string; created_at: string; access_mode?: 'full' | 'trial'; trial_expires_at?: string | null };
+type StudentRow = ProgressStudent & { full_name: string; display_name: string; trial_expires_at?: string | null };
 type PageResult = { data: unknown[] | null; error: { code?: string; message: string } | null };
 async function allRows<T>(page: (from: number, to: number) => PromiseLike<PageResult>, optionalPresence = false): Promise<T[]> {
   const rows: T[] = [];

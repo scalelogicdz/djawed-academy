@@ -42,6 +42,35 @@ test('no access and no published lessons never look completed or at risk', () =>
     assert.equal(s.nextLesson, null); assert.notEqual(s.status, 'complete');
   }
 });
+test('trial completion uses five lessons and carries over when full access is enabled', () => {
+  const input = fixture();
+  input.students[0].access_mode = 'trial';
+  input.students[0].trial_module_id = 'm';
+  input.modules.push({ id: 'later', course_id: 'c', title: 'Later module', position: 1 });
+  input.lessons = Array.from({ length: 42 }, (_, position) => ({
+    id: String(position), module_id: position < 5 ? 'm' : 'later', title: 'Lesson ' + position, position,
+  }));
+  input.completions = input.lessons.slice(0, 5).map(lesson => ({
+    student_id: 's', lesson_id: lesson.id, completed_at: recent,
+  }));
+
+  const trial = buildStudentProgress(input).s;
+  assert.equal(trial.total, 5);
+  assert.equal(trial.completed, 5);
+  assert.equal(trial.percent, 100);
+  assert.equal(trial.status, 'complete');
+  assert.equal(trial.nextLesson, null);
+  assert.equal(trial.courses[0].modules.length, 1);
+
+  input.students[0].access_mode = 'full';
+  input.students[0].trial_module_id = null;
+  const full = buildStudentProgress(input).s;
+  assert.equal(full.total, 42);
+  assert.equal(full.completed, 5);
+  assert.equal(full.percent, 12);
+  assert.equal(full.status, 'in_progress');
+  assert.equal(full.nextLesson.moduleTitle, 'Later module');
+});
 test('no completion is not evidence that a recent enrollee needs follow-up', () => {
   const s = buildStudentProgress(fixture({ enrollments: [{ student_id: 's', course_id: 'c', created_at: recent }] })).s;
   assert.equal(s.status, 'not_started'); assert.equal(s.needsFollowUp, false);

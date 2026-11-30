@@ -1,4 +1,9 @@
-export type ProgressStudent = { id: string; created_at: string };
+export type ProgressStudent = {
+  id: string;
+  created_at: string;
+  access_mode?: 'full' | 'trial';
+  trial_module_id?: string | null;
+};
 export type ProgressEnrollment = { student_id: string; course_id: string; created_at?: string };
 export type ProgressCourse = { id: string; title: string };
 export type ProgressModule = { id: string; course_id: string; title: string; position: number };
@@ -34,7 +39,7 @@ function percentage(completed: number, total: number) {
 function byPosition<T extends { position: number; id: string }>(a: T, b: T) {
   return a.position - b.position || a.id.localeCompare(b.id);
 }
-/** Only current enrollments and visible modules contribute to the denominator.
+/** Only current enrollments and visible modules within the student's access contribute to the denominator.
  * These are recorded lesson completions, not quiz grades or watch-time estimates.
  */
 export function buildStudentProgress(input: ProgressInput): Record<string, StudentProgressSummary> {
@@ -74,7 +79,11 @@ export function buildStudentProgress(input: ProgressInput): Record<string, Stude
     for (const courseId of courseIds) {
       const course = coursesById.get(courseId);
       if (!course) continue;
-      const modules = (modulesByCourse.get(courseId) ?? []).map(module => {
+      const visibleModules = modulesByCourse.get(courseId) ?? [];
+      const accessibleModules = student.access_mode === 'trial'
+        ? visibleModules.filter(module => module.id === student.trial_module_id)
+        : visibleModules;
+      const modules = accessibleModules.map(module => {
         const lessons = lessonsByModule.get(module.id) ?? [];
         let completed = 0;
         for (const lesson of lessons) {

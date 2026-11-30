@@ -413,7 +413,9 @@ export default function StudentsManager({
                     <span className={progressByStudent[s.id].needsFollowUp
                       ? 'inline-flex rounded-lg border border-gold/30 bg-gold/10 px-2 py-1 text-xs text-gold'
                       : 'inline-flex rounded-lg border border-border px-2 py-1 text-xs text-muted'}>
-                      {progressLabels[progressByStudent[s.id].status]}
+                      {s.access_mode === 'trial' && progressByStudent[s.id].status === 'complete'
+                        ? 'أكمل دروس التجربة'
+                        : progressLabels[progressByStudent[s.id].status]}
                     </span>
                     <p className="mt-3 text-[11px] text-muted">آخر نشاط مسجّل</p>
                     <p className="mt-1 text-xs">{activityDate(progressByStudent[s.id].lastActivityAt)}</p>
