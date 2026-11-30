@@ -40,6 +40,7 @@ export async function POST(request: Request) {
     source: clean(body.source, 40),
     campaign: clean(body.campaign, 180),
     adset: clean(body.adset, 180),
+    adsetName: clean(body.adsetName, 180),
     ad: clean(body.ad, 180),
     stage: clean(body.stage, 300),
     level: clean(body.level, 300),
