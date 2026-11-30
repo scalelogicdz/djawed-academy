@@ -621,7 +621,7 @@ body .field .anytime-choice input{min-height:0;padding:0}
     if(!source){
       if(params.get('ttclid')) source = 'TikTok';
       else if(params.get('fbclid')) source = 'Meta';
-      else source = 'Organic';
+      else source = 'Unknown';
     } else if(sourceLower.indexOf('tiktok') !== -1){
       source = 'TikTok';
     } else if(sourceLower.indexOf('meta') !== -1 || sourceLower.indexOf('facebook') !== -1 || sourceLower.indexOf('instagram') !== -1){
@@ -635,6 +635,13 @@ body .field .anytime-choice input{min-height:0;padding:0}
       campaign: params.get('utm_campaign') || '',
       adset: params.get('utm_content') || params.get('adset') || params.get('adgroup') || '',
       ad: params.get('utm_term') || params.get('ad') || '',
+      utmSource: params.get('utm_source') || '',
+      utmMedium: params.get('utm_medium') || '',
+      utmCampaign: params.get('utm_campaign') || '',
+      utmContent: params.get('utm_content') || '',
+      campaignId: params.get('campaign_id') || '',
+      adsetId: params.get('adset_id') || params.get('adgroup_id') || '',
+      adId: params.get('ad_id') || '',
       stage: answers.stage,
       level: answers.level,
       obstacle: '',

@@ -49,6 +49,13 @@ export async function POST(request: Request) {
     fbclid: clean(body.fbclid, 500),
     ttclid: clean(body.ttclid, 500),
     landingUrl: clean(body.landingUrl, 1000),
+    utmSource: clean(body.utmSource, 180),
+    utmMedium: clean(body.utmMedium, 180),
+    utmCampaign: clean(body.utmCampaign, 180),
+    utmContent: clean(body.utmContent, 180),
+    campaignId: clean(body.campaignId, 180),
+    adsetId: clean(body.adsetId, 180),
+    adId: clean(body.adId, 180),
   };
 
   if (payload.name.length < 2 || payload.whatsapp.length < 6) {
@@ -90,7 +97,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'crm_write_failed' }, { status: 502 });
     }
 
-    return NextResponse.json({ ok: true, leadId: result?.leadId || null });
+    const workspaceUrl = process.env.DLCOD_LEADS_URL;
+    const workspaceSecret = process.env.DLCOD_LEADS_SECRET;
+    const leadId = result?.leadId ? String(result.leadId) : null;
+    if (workspaceUrl && workspaceSecret && leadId) {
+      try {
+        const forwarded = await fetch(workspaceUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${workspaceSecret}` },
+          body: JSON.stringify({ ...payload, leadId }),
+          cache: 'no-store',
+          redirect: 'error',
+          signal: AbortSignal.timeout(3500),
+        });
+        if (!forwarded.ok) console.error('DLCOD lead delivery failed', forwarded.status);
+      } catch {
+        console.error('DLCOD lead delivery unavailable');
+      }
+    }
+    return NextResponse.json({ ok: true, leadId });
   } catch (error) {
     console.error('CRM webhook error', error);
     return NextResponse.json({ error: 'crm_unreachable' }, { status: 502 });
