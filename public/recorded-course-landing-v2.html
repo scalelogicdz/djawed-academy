@@ -1426,6 +1426,13 @@ body .wf-card .wf-cta:active,body .wf-scroll-cta:active{transform:translateY(2px
 <script>
 (function preserveRegistrationAttribution(){
   var current = new URLSearchParams(window.location.search);
+  try {
+    var stored = new URLSearchParams(sessionStorage.getItem('dl-course-attribution') || '');
+    current.forEach(function(value, key){ stored.set(key, value); });
+    if(current.toString()) stored.set('landingUrl', window.location.href);
+    sessionStorage.setItem('dl-course-attribution', stored.toString());
+    stored.forEach(function(value, key){ if(key !== 'landingUrl' && !current.has(key)) current.set(key, value); });
+  } catch(e) {}
   if(!current.toString()) return;
 
   document.querySelectorAll('a[href*="/registration.html"]').forEach(function(link){

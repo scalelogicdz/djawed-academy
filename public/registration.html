@@ -557,6 +557,19 @@ body .field .anytime-choice input{min-height:0;padding:0}
   var submitBtn = document.getElementById('submitBtn');
   var submissionInFlight = false;
   var leadTracked = false;
+  var browserEventId = '';
+  var savedAttribution = new URLSearchParams();
+  try { savedAttribution = new URLSearchParams(sessionStorage.getItem('dl-course-attribution') || ''); } catch(e) {}
+  var visitParams = new URLSearchParams(window.location.search);
+  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','campaign_id','adset_id','adgroup_id','ad_id','campaign_name','adset_name','adgroup_name','ad_name','fbclid','ttclid'].forEach(function(key){
+    if(visitParams.has(key)) savedAttribution.set(key, visitParams.get(key));
+  });
+  if(!savedAttribution.get('landingUrl')) savedAttribution.set('landingUrl', document.referrer || window.location.href);
+  try { sessionStorage.setItem('dl-course-attribution', savedAttribution.toString()); } catch(e) {}
+  function newEventId(){
+    if(window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'ev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  }
 
   // Custom country picker (no native <select>, so styling is fully consistent cross-platform)
   var countryPicker = document.getElementById('countryPicker');
@@ -614,7 +627,8 @@ body .field .anytime-choice input{min-height:0;padding:0}
     submitBtn.textContent = 'جارٍ الإرسال...';
     submitBtn.classList.remove('enabled');
 
-    var params = new URLSearchParams(window.location.search);
+    var params = savedAttribution;
+    if(!browserEventId) browserEventId = newEventId();
     var source = params.get('utm_source') || '';
     var sourceLower = source.toLowerCase();
 
@@ -632,10 +646,11 @@ body .field .anytime-choice input{min-height:0;padding:0}
       name: answers.name,
       whatsapp: answers.whatsapp,
       source: source,
+      browserEventId: browserEventId,
       campaign: params.get('campaign_name') || params.get('utm_campaign') || '',
       adset: params.get('adset_name') || params.get('adgroup_name') || params.get('adset') || params.get('adgroup') || params.get('utm_content') || '',
       adsetName: params.get('adset_name') || params.get('adgroup_name') || '',
-      ad: params.get('utm_term') || params.get('ad') || '',
+      ad: params.get('ad_name') || params.get('utm_term') || params.get('ad') || '',
       utmSource: params.get('utm_source') || '',
       utmMedium: params.get('utm_medium') || '',
       utmCampaign: params.get('utm_campaign') || '',
@@ -650,7 +665,7 @@ body .field .anytime-choice input{min-height:0;padding:0}
       contactTime: '',
       fbclid: params.get('fbclid') || '',
       ttclid: params.get('ttclid') || '',
-      landingUrl: document.referrer || window.location.href
+      landingUrl: params.get('landingUrl') || document.referrer || window.location.href
     };
 
     var formspreeRequest = fetch('https://formspree.io/f/xrpglrlw', {
@@ -695,7 +710,7 @@ body .field .anytime-choice input{min-height:0;padding:0}
         // count a lead that never reached the primary lead database.
         if(crmOk && !leadTracked){
           leadTracked = true;
-          if(typeof fbq === 'function'){ fbq('track', 'Lead'); }
+          if(typeof fbq === 'function'){ fbq('track', 'Lead', {}, {eventID: browserEventId}); }
           if(typeof ttq !== 'undefined' && typeof ttq.track === 'function'){ ttq.track('Lead'); }
         }
 

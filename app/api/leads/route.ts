@@ -57,6 +57,7 @@ export async function POST(request: Request) {
     campaignId: clean(body.campaignId, 180),
     adsetId: clean(body.adsetId, 180),
     adId: clean(body.adId, 180),
+    browserEventId: clean(body.browserEventId, 100),
   };
 
   if (payload.name.length < 2 || payload.whatsapp.length < 6) {
