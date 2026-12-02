@@ -39,7 +39,7 @@ function playerHarness(fetcher,acceptTakeover=false){
  const window={confirm:()=>acceptTakeover,setInterval:(fn,ms)=>{timers.set(++nextTimer,{fn,ms});return nextTimer;},clearInterval:id=>timers.delete(id),addEventListener:document.addEventListener,removeEventListener:document.removeEventListener};
  const calls=[];const hook=load('components/useViewingSession.ts',{react},{document,window,fetch:async(url,options)=>{const payload=JSON.parse(options.body);calls.push(payload);return fetcher(payload);}}).default;
  function render(){cursor=0;result=hook('11111111-1111-4111-8111-111111111111');while(pending.length)pending.shift()();}render();
- return {get result(){return result;},calls,async tick(){for(const t of [...timers.values()])if(t.ms===5000)await t.fn();await flush();},async hide(){document.visibilityState='hidden';events.get('visibilitychange')?.();await flush();},destroy(){dead=true;for(const s of slots)s.cleanup?.();}};
+ return {get result(){return result;},calls,async tick(){for(const t of [...timers.values()])if(t.ms===5000)await t.fn();await flush();},async hide(){document.visibilityState='hidden';events.get('visibilitychange')?.();await flush();},async show(){document.visibilityState='visible';events.get('visibilitychange')?.();await flush();},destroy(){dead=true;for(const s of slots)s.cleanup?.();}};
 }
 const response=(ok,data)=>({ok,json:async()=>data});
 async function flush(){for(let i=0;i<8;i++)await new Promise(resolve=>setImmediate(resolve));}
@@ -74,4 +74,20 @@ test('taking over an active viewer requires the student to confirm',async()=>{
   assert.equal(h.calls.filter(c=>c.action==='start').length,accept?2:1);
   assert.equal(h.result.url,accept?'https://player.example':null);h.destroy();
  }
+});
+
+test('returning to the same visible lesson reacquires a lease without taking over another viewer', async () => {
+  let starts = 0;
+  const h = playerHarness(p => p.action === 'start'
+    ? response(true, { leaseId: `lease-${++starts}`, url: 'https://player.example/1' })
+    : response(true, {}));
+  await h.result.start();
+  await flush();
+  await h.hide();
+  assert.equal(h.result.url, null);
+  await h.show();
+  assert.equal(h.result.url, 'https://player.example/1');
+  assert.deepEqual(h.calls.map(p => p.action), ['start', 'stop', 'start']);
+  assert.equal(h.calls[2].takeover, false);
+  h.destroy();
 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import VimeoPlayer from '@vimeo/player';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -54,6 +55,8 @@ export default function LessonBody({
   const [isPlaying, setIsPlaying] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const playerRef = useRef<any>(null);
+  const playbackPosition = useRef(0);
+  const openedPlayer = useRef(false);
 
   const copy = language === 'fr'
     ? {
@@ -148,68 +151,106 @@ export default function LessonBody({
     setPlayerReady(false);
     setIsPlaying(false);
     setVideoEnded(false);
+    playbackPosition.current = 0;
+    openedPlayer.current = false;
     playerRef.current = null;
+    function resetOnNavigation() {
+      playbackPosition.current = 0;
+      openedPlayer.current = false;
+    }
+    window.addEventListener('pagehide', resetOnNavigation);
+    return () => window.removeEventListener('pagehide', resetOnNavigation);
   }, [lesson.id]);
 
   useEffect(() => {
-    if (!hasStarted || isLocked || !lesson.video_id || lesson.video_provider === 'vimeo') return;
+    if (!embedUrl || isLocked || !lesson.video_id) return;
 
     let cancelled = false;
+    let ready = false;
+    let script: HTMLScriptElement | null = null;
+    const isVimeo = lesson.video_provider === 'vimeo';
+    const resumeAt = playbackPosition.current;
+
+    function onReady(player: any) {
+      if (cancelled || ready) return;
+
+      player.on('timeupdate', ({ seconds }: { seconds: number }) => {
+        if (!cancelled && !document.hidden && Number.isFinite(seconds) && seconds >= 0) {
+          playbackPosition.current = seconds;
+        }
+      });
+      player.on('play', () => {
+        if (cancelled) return;
+        if (document.hidden) void Promise.resolve(player.pause()).catch(() => {});
+        else setIsPlaying(true);
+      });
+      player.on('pause', () => !cancelled && setIsPlaying(false));
+      player.on('ended', () => {
+        if (cancelled) return;
+        playbackPosition.current = 0;
+        setIsPlaying(false);
+        setVideoEnded(true);
+      });
+
+      ready = true;
+      setPlayerReady(true);
+      const firstOpen = !openedPlayer.current;
+      openedPlayer.current = true;
+      if (resumeAt > 0) {
+        void Promise.resolve(player.setCurrentTime(resumeAt)).catch(() => {});
+      } else if (firstOpen && !isVimeo && !document.hidden) {
+        player.play();
+      }
+    }
 
     function attachPlayer() {
-      if (cancelled || !iframeRef.current || !window.playerjs) return;
+      if (cancelled || !iframeRef.current) return;
       try {
-        const player = new window.playerjs.Player(iframeRef.current);
-        playerRef.current = player;
-
-        player.on('ready', () => {
-          if (cancelled) return;
-          setPlayerReady(true);
-          try {
-            player.on('play', () => !cancelled && setIsPlaying(true));
-            player.on('pause', () => !cancelled && setIsPlaying(false));
-            player.on('ended', () => {
-              if (!cancelled) {
-                setIsPlaying(false);
-                setVideoEnded(true);
-              }
-            });
-            player.play();
-          } catch {}
-        });
+        if (isVimeo) {
+          const player = new VimeoPlayer(iframeRef.current);
+          playerRef.current = player;
+          void player.ready().then(() => onReady(player)).catch(() => {});
+        } else if (window.playerjs) {
+          const player = new window.playerjs.Player(iframeRef.current);
+          playerRef.current = player;
+          player.on('ready', () => onReady(player));
+        }
       } catch {}
     }
 
-    if (window.playerjs) {
+    if (isVimeo || window.playerjs) {
       attachPlayer();
     } else {
-      const existingScript = document.getElementById('bunny-playerjs-script');
-      if (existingScript) {
-        existingScript.addEventListener('load', attachPlayer);
-      } else {
-        const script = document.createElement('script');
+      script = document.querySelector<HTMLScriptElement>('#bunny-playerjs-script');
+      if (!script) {
+        script = document.createElement('script');
         script.id = 'bunny-playerjs-script';
-        script.src = '//assets.mediadelivery.net/playerjs/playerjs-latest.min.js';
-        script.onload = attachPlayer;
+        script.src = 'https://assets.mediadelivery.net/playerjs/playerjs-latest.min.js';
+        script.addEventListener('load', attachPlayer);
         document.body.appendChild(script);
+      } else {
+        script.addEventListener('load', attachPlayer);
       }
     }
 
     return () => {
       cancelled = true;
+      script?.removeEventListener('load', attachPlayer);
       const player = playerRef.current;
       if (player && typeof player.off === 'function') {
         try {
           player.off('play');
           player.off('pause');
           player.off('ended');
-          player.off('ready');
+          player.off('timeupdate');
+          if (!isVimeo) player.off('ready');
         } catch {}
       }
       playerRef.current = null;
       setPlayerReady(false);
+      setIsPlaying(false);
     };
-  }, [hasStarted, isLocked, lesson.id, lesson.video_id, lesson.video_provider]);
+  }, [embedUrl, isLocked, lesson.id, lesson.video_id, lesson.video_provider]);
 
   function togglePlayback() {
     const player = playerRef.current;
@@ -296,6 +337,7 @@ export default function LessonBody({
           {lesson.video_id ? (
             hasStarted ? (
               <iframe
+                key={embedUrl}
                 ref={iframeRef}
                 src={embedUrl}
                 className="w-full h-full rounded-[17px] sm:rounded-[18px]"
