@@ -4,6 +4,8 @@ const nextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
+        { source: '/kt', destination: '/kt-landing.html' },
+        { source: '/kt/', destination: '/kt-landing.html' },
         {
           source: '/',
           has: [{ type: 'host', value: 'course.djawedkhalfaoui.com' }],
