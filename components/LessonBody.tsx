@@ -57,6 +57,7 @@ export default function LessonBody({
   const playerRef = useRef<any>(null);
   const playbackPosition = useRef(0);
   const openedPlayer = useRef(false);
+  const [showCover, setShowCover] = useState(true);
 
   const copy = language === 'fr'
     ? {
@@ -151,10 +152,12 @@ export default function LessonBody({
     setPlayerReady(false);
     setIsPlaying(false);
     setVideoEnded(false);
+    setShowCover(true);
     playbackPosition.current = 0;
     openedPlayer.current = false;
     playerRef.current = null;
     function resetOnNavigation() {
+      setShowCover(true);
       playbackPosition.current = 0;
       openedPlayer.current = false;
     }
@@ -167,17 +170,35 @@ export default function LessonBody({
 
     let cancelled = false;
     let ready = false;
+    let seekPoll: number | undefined;
+    let seekTimeout: number | undefined;
     let script: HTMLScriptElement | null = null;
     const isVimeo = lesson.video_provider === 'vimeo';
     const resumeAt = playbackPosition.current;
+    let restoring = resumeAt > 0;
+
+    function finishRestore() {
+      if (cancelled || !restoring) return;
+      restoring = false;
+      window.clearInterval(seekPoll);
+      window.clearTimeout(seekTimeout);
+      setPlayerReady(true);
+    }
+
+    function checkPosition(seconds: number) {
+      if (Math.abs(seconds - resumeAt) < 0.6 && seconds > 0) finishRestore();
+    }
 
     function onReady(player: any) {
       if (cancelled || ready) return;
 
       player.on('timeupdate', ({ seconds }: { seconds: number }) => {
-        if (!cancelled && !document.hidden && Number.isFinite(seconds) && seconds >= 0) {
-          playbackPosition.current = seconds;
+        if (cancelled || document.hidden || !Number.isFinite(seconds) || seconds < 0) return;
+        if (restoring) {
+          checkPosition(seconds);
+          return;
         }
+        playbackPosition.current = seconds;
       });
       player.on('play', () => {
         if (cancelled) return;
@@ -193,14 +214,24 @@ export default function LessonBody({
       });
 
       ready = true;
-      setPlayerReady(true);
       const firstOpen = !openedPlayer.current;
       openedPlayer.current = true;
-      if (resumeAt > 0) {
-        void Promise.resolve(player.setCurrentTime(resumeAt)).catch(() => {});
-      } else if (firstOpen && !isVimeo && !document.hidden) {
-        player.play();
+      if (restoring) {
+        // Keep the provider's startup poster covered while the saved time loads.
+        seekTimeout = window.setTimeout(finishRestore, 5000);
+        if (isVimeo) {
+          void player.setCurrentTime(resumeAt).then(finishRestore).catch(finishRestore);
+        } else {
+          player.setCurrentTime(resumeAt);
+          if (restoring) {
+            seekPoll = window.setInterval(() => player.getCurrentTime(checkPosition), 200);
+          }
+        }
+      } else {
+        setPlayerReady(true);
+        if (firstOpen && !isVimeo && !document.hidden) player.play();
       }
+      setShowCover(false);
     }
 
     function attachPlayer() {
@@ -235,6 +266,8 @@ export default function LessonBody({
 
     return () => {
       cancelled = true;
+      window.clearInterval(seekPoll);
+      window.clearTimeout(seekTimeout);
       script?.removeEventListener('load', attachPlayer);
       const player = playerRef.current;
       if (player && typeof player.off === 'function') {
@@ -336,14 +369,25 @@ export default function LessonBody({
         <div className="relative aspect-video overflow-hidden rounded-[17px] sm:rounded-[18px] border border-white/[0.05] bg-gradient-to-br from-surface2 to-[#070A10]">
           {lesson.video_id ? (
             hasStarted ? (
-              <iframe
-                key={embedUrl}
-                ref={iframeRef}
-                src={embedUrl}
-                className="w-full h-full rounded-[17px] sm:rounded-[18px]"
-                allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-              />
+              <>
+                <iframe
+                  key={embedUrl}
+                  ref={iframeRef}
+                  src={embedUrl}
+                  className={`w-full h-full rounded-[17px] sm:rounded-[18px] ${!showCover && !playerReady ? 'invisible' : ''}`}
+                  allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                />
+                {!showCover && !playerReady && (
+                  <div className="absolute inset-0 flex items-center justify-center" role="status" aria-label={copy.preparing}>
+                    <LoadingSpinner size={24} />
+                  </div>
+                )}
+              </>
+            ) : !showCover && !viewing.error ? (
+              <div className="absolute inset-0 flex items-center justify-center" role="status" aria-label={copy.preparing}>
+                <LoadingSpinner size={24} />
+              </div>
             ) : (
               <button
                 type="button"
@@ -351,7 +395,7 @@ export default function LessonBody({
                 disabled={viewing.starting}
                 className="absolute inset-0 w-full h-full rounded-[17px] sm:rounded-[18px] flex flex-col items-center justify-center gap-3 overflow-hidden text-text group"
               >
-                {thumbnailUrl ? (
+                {showCover && thumbnailUrl ? (
                   <img
                     src={thumbnailUrl}
                     alt={copy.imageAlt}
