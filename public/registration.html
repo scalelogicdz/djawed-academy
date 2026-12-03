@@ -561,6 +561,24 @@ body .field .anytime-choice input{min-height:0;padding:0}
   var savedAttribution = new URLSearchParams();
   try { savedAttribution = new URLSearchParams(sessionStorage.getItem('dl-course-attribution') || ''); } catch(e) {}
   var visitParams = new URLSearchParams(window.location.search);
+  // Return to the originating landing page, including after confirmation.
+  function resolveLandingReturn(raw){
+  if(!raw)return null;
+  try{
+    var candidate=new URL(raw,window.location.origin);
+    var allowedPaths=['/','/kt','/kt/','/course','/course/','/recorded-course-landing-v2.html','/kt-landing.html'];
+    if(candidate.origin!==window.location.origin||candidate.username||candidate.password||allowedPaths.indexOf(candidate.pathname)===-1)return null;
+    return candidate;
+  }catch(e){return null;}
+}
+  var returnLanding=resolveLandingReturn(visitParams.get('landingUrl'))||resolveLandingReturn(document.referrer)||new URL('/',window.location.origin);
+  document.querySelectorAll('a[href="/"],a[data-landing-return]').forEach(function(link){
+    link.setAttribute('data-landing-return','');
+    link.href=returnLanding.pathname+returnLanding.search+returnLanding.hash;
+    if(returnLanding.pathname!=='/')link.textContent='→ رجوع لصفحة الدورة';
+  });
+  savedAttribution.set('landingUrl',returnLanding.href);
+
   ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','campaign_id','adset_id','adgroup_id','ad_id','campaign_name','adset_name','adgroup_name','ad_name','fbclid','ttclid'].forEach(function(key){
     if(visitParams.has(key)) savedAttribution.set(key, visitParams.get(key));
   });
