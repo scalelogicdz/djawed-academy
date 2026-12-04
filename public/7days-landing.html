@@ -1221,6 +1221,24 @@ body .wf-card .wf-cta:active,body .wf-scroll-cta:active{transform:translateY(2px
 #dl-trial-offer-v2 .trial-note{font-size:12px;font-weight:600;line-height:1.8;color:#627b94;margin:12px 0 0}
 #dl-trial-offer-v2 .trial-preview-status{font-size:12px;color:#075edc;line-height:1.8;margin:12px 0 0}
 @media(max-width:420px){#dl-trial-offer-v2{padding:16px 8px}#dl-trial-offer-v2 .trial-box{padding:25px 18px}#dl-trial-offer-v2 h2{font-size:24px}#dl-trial-offer-v2 .trial-offer{padding:22px 13px 18px}#dl-trial-offer-v2 .trial-intro{font-size:15px}#dl-trial-offer-v2 h3{font-size:15px}#dl-trial-offer-v2 .trial-start{font-size:15px}}
+
+/* Raised trial CTA: solid blue edge, highlighted face, and tactile press. */
+#dl-trial-offer-v2 .trial-start{
+ background:linear-gradient(180deg,#318aff 0%,#126eff 45%,#0759df 100%);
+ border:1px solid #66a5ff;border-bottom-color:#0751c6;
+ box-shadow:inset 0 2px 0 #ffffff48,inset 0 -2px 0 #004ac733,0 7px 0 #0343a5,0 13px 23px #0048c840;
+ text-shadow:0 1px 1px #00378366;margin-bottom:7px;transform:translateY(0);
+ transition:transform 150ms ease,box-shadow 150ms ease,filter 150ms ease;
+}
+#dl-trial-offer-v2 .trial-start:hover{
+ filter:brightness(1.06);transform:translateY(-2px);
+ box-shadow:inset 0 2px 0 #ffffff55,inset 0 -2px 0 #004ac733,0 9px 0 #0343a5,0 16px 26px #0048c847;
+}
+#dl-trial-offer-v2 .trial-start:active{
+ filter:brightness(.98);transform:translateY(5px);
+ box-shadow:inset 0 1px 0 #ffffff30,0 2px 0 #0343a5,0 5px 10px #0048c833;
+}
+@media(prefers-reduced-motion:reduce){#dl-trial-offer-v2 .trial-start{transition:none}}
 </style>
 </section>
 
