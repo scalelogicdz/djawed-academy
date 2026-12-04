@@ -366,7 +366,8 @@ body .field .anytime-choice input{min-height:0;padding:0}
 .signup-price-line strong{display:inline-flex;align-items:baseline;gap:7px;font-size:38px;line-height:1.3;color:#0A66FF;font-family:'Cairo',sans-serif;font-weight:900}
 .signup-price-line small{font-size:17px}
 </style>
-</head>
+<script>if(new URLSearchParams(location.search).get('offer')==='7days')document.documentElement.dataset.offer='trial7';</script>
+<style>html[data-offer="trial7"] .signup-price-summary{display:none!important}.signup-trial-summary{display:none}html[data-offer="trial7"] .signup-trial-summary{display:block;text-align:center;padding:18px;border:1px solid #b9d4ff;border-radius:16px;background:#eff6ff;color:#15365e;margin-bottom:20px;font-weight:700}.signup-trial-summary strong{display:block;font-family:Cairo,sans-serif;color:#0866ff;font-size:24px;margin-bottom:6px}.signup-trial-summary p{font-size:14px;line-height:1.9;margin:0}</style></head>
 <body>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1923945221576047&ev=PageView&noscript=1" alt=""></noscript>
 
@@ -468,7 +469,7 @@ body .field .anytime-choice input{min-height:0;padding:0}
       </div>
       <div id="waError" style="display:none; color:#E4756A; font-size:12.5px; margin-top:8px;">الرجاء إدخال رقم واتساب صحيح</div>
     </div>
-    <div class="signup-price-summary" dir="rtl"><p>سعر الاشتراك في الدورة</p><div class="signup-price-line" dir="ltr"><span class="old" dir="rtl"><bdi>25,000</bdi> دج</span><span class="price-arrow" aria-hidden="true">←</span><strong dir="rtl"><bdi>7,500</bdi><small>دج</small></strong></div></div>
+    <div class="signup-trial-summary" dir="rtl"><strong>7 أيام مجانًا</strong><p>دورة تعلّم السبونسور · الوحدة الأولى كاملة · 5 دروس</p></div><div class="signup-price-summary" dir="rtl"><p>سعر الاشتراك في الدورة</p><div class="signup-price-line" dir="ltr"><span class="old" dir="rtl"><bdi>25,000</bdi> دج</span><span class="price-arrow" aria-hidden="true">←</span><strong dir="rtl"><bdi>7,500</bdi><small>دج</small></strong></div></div>
     <div id="submitError" style="display:none; color:#E4756A; font-size:12.5px; margin-top:14px; text-align:center;">حدث خطأ أثناء الإرسال، الرجاء المحاولة مرة أخرى</div>
     <div class="step-nav">
       <button class="btn-back" data-back>السابق</button>
@@ -566,7 +567,7 @@ body .field .anytime-choice input{min-height:0;padding:0}
   if(!raw)return null;
   try{
     var candidate=new URL(raw,window.location.origin);
-    var allowedPaths=['/','/kt','/kt/','/course','/course/','/recorded-course-landing-v2.html','/kt-landing.html'];
+    var allowedPaths=['/','/7days','/7days/','/7days-landing.html','/kt','/kt/','/course','/course/','/recorded-course-landing-v2.html','/kt-landing.html'];
     if(candidate.origin!==window.location.origin||candidate.username||candidate.password||allowedPaths.indexOf(candidate.pathname)===-1)return null;
     return candidate;
   }catch(e){return null;}
