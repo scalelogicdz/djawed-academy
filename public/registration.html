@@ -356,16 +356,6 @@ body .field .anytime-choice input{min-height:0;padding:0}
 }
 </style>
 
-<!-- Registration price summary -->
-<style>
-.signup-price-summary{margin:18px 0 0;padding:16px 18px;border:1px solid #caddff;border-radius:14px;background:linear-gradient(120deg,#f4f9ff,#eaf3ff);text-align:center}
-.signup-price-summary p{font-family:'Cairo',sans-serif;font-size:16px;font-weight:700;color:#102347;margin:0 0 6px}
-.signup-price-line{display:flex;align-items:baseline;justify-content:center;gap:15px;flex-wrap:wrap}
-.signup-price-line .old{font-size:20px;color:#8792a4;text-decoration:line-through;text-decoration-thickness:2px}
-.signup-price-line .price-arrow{color:#7694bd;font-size:23px}
-.signup-price-line strong{display:inline-flex;align-items:baseline;gap:7px;font-size:38px;line-height:1.3;color:#0A66FF;font-family:'Cairo',sans-serif;font-weight:900}
-.signup-price-line small{font-size:17px}
-</style>
 <script>if(new URLSearchParams(location.search).get('offer')==='7days')document.documentElement.dataset.offer='trial7';</script>
 <style>html[data-offer="trial7"] .signup-price-summary{display:none!important}.signup-trial-summary{display:none}html[data-offer="trial7"] .signup-trial-summary{display:block;text-align:center;padding:18px;border:1px solid #b9d4ff;border-radius:16px;background:#eff6ff;color:#15365e;margin-bottom:20px;font-weight:700}.signup-trial-summary strong{display:block;font-family:Cairo,sans-serif;color:#0866ff;font-size:24px;margin-bottom:6px}.signup-trial-summary p{font-size:14px;line-height:1.9;margin:0}</style></head>
 <body>
@@ -469,7 +459,7 @@ body .field .anytime-choice input{min-height:0;padding:0}
       </div>
       <div id="waError" style="display:none; color:#E4756A; font-size:12.5px; margin-top:8px;">الرجاء إدخال رقم واتساب صحيح</div>
     </div>
-    <div class="signup-trial-summary" dir="rtl"><strong>7 أيام مجانًا</strong><p>دورة تعلّم السبونسور · الوحدة الأولى كاملة · 5 دروس</p></div><div class="signup-price-summary" dir="rtl"><p>سعر الاشتراك في الدورة</p><div class="signup-price-line" dir="ltr"><span class="old" dir="rtl"><bdi>25,000</bdi> دج</span><span class="price-arrow" aria-hidden="true">←</span><strong dir="rtl"><bdi>7,500</bdi><small>دج</small></strong></div></div>
+    <div class="signup-trial-summary" dir="rtl"><strong>7 أيام مجانًا</strong><p>دورة تعلّم السبونسور · الوحدة الأولى كاملة · 5 دروس</p></div>
     <div id="submitError" style="display:none; color:#E4756A; font-size:12.5px; margin-top:14px; text-align:center;">حدث خطأ أثناء الإرسال، الرجاء المحاولة مرة أخرى</div>
     <div class="step-nav">
       <button class="btn-back" data-back>السابق</button>
@@ -749,5 +739,13 @@ body .field .anytime-choice input{min-height:0;padding:0}
 })();
 </script>
 
-</body>
+<script>
+(function(){if(document.documentElement.dataset.offer==='trial7')return;
+var submit=document.getElementById('submitBtn');var heading=document.querySelector('.step[data-step="3"] h2');var confirmation=document.querySelector('.confirm-wrap');
+document.title='حجز مكالمة مجانية — Djawed Logic';
+if(heading)heading.textContent='خلّي معلوماتك ونحجزولك مكالمة مجانية';
+if(submit){function restore(){if(!submit.disabled&&submit.textContent!=='احجز مكالمتك المجانية')submit.textContent='احجز مكالمتك المجانية';}restore();new MutationObserver(restore).observe(submit,{childList:true,attributes:true,attributeFilter:['disabled']});}
+if(confirmation){confirmation.querySelector('h2').textContent='تم استلام طلب المكالمة';confirmation.querySelector('p').textContent='راح نتواصلو معاك عبر واتساب لتحديد موعد مكالمتك المجانية.';}
+})();
+</script></body>
 </html>
