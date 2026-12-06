@@ -371,18 +371,19 @@ body .field .anytime-choice input{min-height:0;padding:0}
 
 <div class="progress-wrap" id="progressWrap">
   <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-  <div class="progress-label"><span id="progressText">السؤال 1 من 3</span><span id="progressPercent">33%</span></div>
+  <div class="progress-label"><span id="progressText">السؤال 1 من 5</span><span id="progressPercent">20%</span></div>
 </div>
 
 <div class="stage">
 
   <!-- STEP 1 -->
   <div class="step active" data-step="1">
-    <span class="step-eyebrow">هدفك من التعلّم</span>
-    <h2>هدفك من التعلم</h2>
+    <span class="step-eyebrow">أين أنت الآن</span>
+    <h2>أين أنت حاليًا في طريقك مع التجارة أو إعلانات ميتا؟</h2>
     <div class="options" data-question="stage">
-      <div class="option" data-value="has-business">تدير سبونسور لمشروعك<span class="radio"></span></div>
-      <div class="option" data-value="service">تتعلّم المجال لتقديمه كخدمة لأصحاب المشاريع<span class="radio"></span></div>
+      <div class="option" data-value="has-business">لدي مشروع وأريد تشغيل إعلانات ميتا له<span class="radio"></span></div>
+      <div class="option" data-value="ecommerce-new">أريد دخول التجارة الإلكترونية ولم أبدأ بعد<span class="radio"></span></div>
+      <div class="option" data-value="service">أريد تعلم إعلانات ميتا والعمل بها كخدمة للعملاء<span class="radio"></span></div>
     </div>
     <div class="step-nav">
       <button class="btn-next" data-next>التالي</button>
@@ -392,11 +393,46 @@ body .field .anytime-choice input{min-height:0;padding:0}
   <!-- STEP 2 -->
   <div class="step" data-step="2">
     <span class="step-eyebrow">مستواك الحالي</span>
-    <h2>درت من قبل سبونسور؟</h2>
+    <h2>ما هو مستواك الحالي في إعلانات ميتا؟</h2>
     <div class="options" data-question="level">
-      <div class="option" data-value="beginner">مازال ما جرّبتش<span class="radio"></span></div>
-      <div class="option" data-value="no-results">عندي تجربة بسيطة<span class="radio"></span></div>
-      <div class="option" data-value="experienced">خدمت بيه وحاب نطوّر مستوايا<span class="radio"></span></div>
+      <div class="option" data-value="beginner">مبتدئ تمامًا ولم أشغّل أي إعلان من قبل<span class="radio"></span></div>
+      <div class="option" data-value="no-results">شغّلت إعلانات من قبل، لكن النتائج لم تكن مقنعة<span class="radio"></span></div>
+      <div class="option" data-value="experienced">لدي خبرة في إعلانات ميتا وأريد تطوير مستواي أكثر<span class="radio"></span></div>
+    </div>
+    <div class="step-nav">
+      <button class="btn-back" data-back>السابق</button>
+      <button class="btn-next" data-next>التالي</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step" data-step="3">
+    <span class="step-eyebrow">أكبر تحدٍ</span>
+    <h2>ما أكثر شيء يواجهك حاليًا في إعلانات ميتا؟</h2>
+    <div class="options" data-question="obstacle">
+      <div class="option" data-value="dont-know-start">لا أعرف كيف أبدأ وأبني حملة بطريقة صحيحة<span class="radio"></span></div>
+      <div class="option" data-value="unstable-results">أشغّل الإعلانات لكن النتائج غير مستقرة أو غير مربحة<span class="radio"></span></div>
+      <div class="option" data-value="losing-money">أنفق المال دون أن أفهم أين المشكلة<span class="radio"></span></div>
+      <div class="option" data-value="targeting">لا أعرف كيف أختار الجمهور أو أتعامل مع الاستهداف<span class="radio"></span></div>
+      <div class="option" data-value="reading-results">لا أعرف كيف أقرأ النتائج وأقرر ماذا أغيّر<span class="radio"></span></div>
+      <div class="option" data-value="other">غير ذلك<span class="radio"></span></div>
+    </div>
+    <div class="step-nav">
+      <button class="btn-back" data-back>السابق</button>
+      <button class="btn-next" data-next>التالي</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step" data-step="4">
+    <span class="step-eyebrow">الهدف المنشود</span>
+    <h2>ما أهم نتيجة تريد الوصول إليها من خلال تعلم إعلانات ميتا؟</h2>
+    <div class="options" data-question="desired-outcome">
+      <div class="option" data-value="run-own-ads">أريد تشغيل إعلانات مشروعي بنفسي<span class="radio"></span></div>
+      <div class="option" data-value="improve-results">أريد تحسين نتائج إعلاناتي وتقليل خسارة الميزانية<span class="radio"></span></div>
+      <div class="option" data-value="launch-ecommerce">أريد إطلاق مشروعي في التجارة الإلكترونية بطريقة صحيحة<span class="radio"></span></div>
+      <div class="option" data-value="skill-for-clients">أريد اكتساب مهارة أستطيع العمل بها وتقديمها للعملاء<span class="radio"></span></div>
+      <div class="option" data-value="understand-independently">أريد أن أفهم إعلانات ميتا وأعتمد على نفسي في اتخاذ القرارات<span class="radio"></span></div>
     </div>
     <div class="step-nav">
       <button class="btn-back" data-back>السابق</button>
@@ -405,7 +441,7 @@ body .field .anytime-choice input{min-height:0;padding:0}
   </div>
 
   <!-- STEP 5 -->
-  <div class="step" data-step="3">
+  <div class="step" data-step="5">
     <span class="step-eyebrow">المعلومات والتواصل</span>
     <h2>أرسل معلوماتك وسنتواصل معك</h2>
     <div class="field">
@@ -482,7 +518,7 @@ body .field .anytime-choice input{min-height:0;padding:0}
 <script>
 (function(){
   var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
-  var totalQuestionSteps = 3;
+  var totalQuestionSteps = 5;
   var currentIndex = 0; // index into steps array
   var answers = {};
 
@@ -669,8 +705,8 @@ body .field .anytime-choice input{min-height:0;padding:0}
       adId: params.get('ad_id') || '',
       stage: answers.stage,
       level: answers.level,
-      obstacle: '',
-      desiredOutcome: '',
+      obstacle: answers.obstacle,
+      desiredOutcome: answers['desired-outcome'],
       contactTime: '',
       fbclid: params.get('fbclid') || '',
       ttclid: params.get('ttclid') || '',
@@ -685,6 +721,8 @@ body .field .anytime-choice input{min-height:0;padding:0}
         'واتساب': answers.whatsapp,
         'الهدف الحالي': answers.stage,
         'المستوى': answers.level,
+        'أكبر تحدٍ': answers.obstacle,
+        'النتيجة المطلوبة': answers['desired-outcome'],
         'المصدر': source,
         'الحملة': crmPayload.campaign,
         'Ad Set / Ad Group': crmPayload.adset,
@@ -741,7 +779,7 @@ body .field .anytime-choice input{min-height:0;padding:0}
 
 <script>
 (function(){if(document.documentElement.dataset.offer==='trial7')return;
-var submit=document.getElementById('submitBtn');var heading=document.querySelector('.step[data-step="3"] h2');var confirmation=document.querySelector('.confirm-wrap');
+var submit=document.getElementById('submitBtn');var heading=document.querySelector('.step[data-step="5"] h2');var confirmation=document.querySelector('.confirm-wrap');
 document.title='حجز مكالمة مجانية — Djawed Logic';
 if(heading)heading.textContent='خلّي معلوماتك ونحجزولك مكالمة مجانية';
 if(submit){function restore(){if(!submit.disabled&&submit.textContent!=='احجز مكالمتك المجانية')submit.textContent='احجز مكالمتك المجانية';}restore();new MutationObserver(restore).observe(submit,{childList:true,attributes:true,attributeFilter:['disabled']});}
